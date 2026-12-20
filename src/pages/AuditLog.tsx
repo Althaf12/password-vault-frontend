@@ -4,14 +4,14 @@ import type { AuditLogResponse, AuditActionType } from '../vault/types'
 import styles from './AuditLog.module.css'
 
 const ACTION_LABELS: Record<AuditActionType, { label: string; color: string }> = {
-  CREATE:           { label: 'Create',            color: 'success' },
-  VIEW:             { label: 'View',               color: 'info' },
-  VIEW_PASSWORD:    { label: 'View Password',      color: 'warning' },
-  UPDATE:           { label: 'Update',             color: 'info' },
-  ADD_VERSION:      { label: 'Add Version',        color: 'accent' },
-  DELETE:           { label: 'Delete',             color: 'danger' },
-  RESTORE:          { label: 'Restore',            color: 'success' },
-  PERMANENT_DELETE: { label: 'Permanent Delete',   color: 'danger' },
+  CREATE:           { label: 'Created',            color: 'success' },
+  VIEW:             { label: 'Viewed',              color: 'info' },
+  VIEW_PASSWORD:    { label: 'Viewed password',      color: 'warning' },
+  UPDATE:           { label: 'Updated',             color: 'info' },
+  ADD_VERSION:      { label: 'Added version',        color: 'accent' },
+  DELETE:           { label: 'Moved to trash',             color: 'danger' },
+  RESTORE:          { label: 'Restored',            color: 'success' },
+  PERMANENT_DELETE: { label: 'Deleted forever',   color: 'danger' },
 }
 
 export default function AuditLog() {
@@ -28,7 +28,7 @@ export default function AuditLog() {
         const data = await getAuditLogs()
         setLogs(data)
       } catch (err) {
-        setError((err as Error).message || 'Failed to load audit logs')
+        setError((err as Error).message || 'Could not load activity')
       } finally {
         setLoading(false)
       }
@@ -41,7 +41,7 @@ export default function AuditLog() {
   return (
     <main className={styles.main}>
         <div className={styles.wrapper}>
-          <div className={styles.pageHeader}>
+          <div className={`${styles.pageHeader} desktop-only`}>
             <div className={styles.pageTitle}>
               <div className={styles.pageTitleIcon}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -53,8 +53,8 @@ export default function AuditLog() {
                 </svg>
               </div>
               <div>
-                <h1 className={styles.title}>Audit Log</h1>
-                <p className={styles.sub}>All security events for your vault account</p>
+                <h1 className={styles.title}>Activity log</h1>
+                <p className={styles.sub}>Every change to your vault, with its time and IP address</p>
               </div>
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function AuditLog() {
                 className={`${styles.filterChip} ${filter === type ? styles.filterChipActive : ''}`}
                 onClick={() => setFilter(type)}
               >
-                {type === 'ALL' ? 'All Events' : (ACTION_LABELS[type as AuditActionType]?.label ?? type)}
+                {type === 'ALL' ? 'All events' : (ACTION_LABELS[type as AuditActionType]?.label ?? type)}
               </button>
             ))}
           </div>
@@ -75,7 +75,7 @@ export default function AuditLog() {
           {loading && (
             <div className={styles.loading}>
               <span className={styles.spinner} />
-              Loading audit logs…
+              Loading activity…
             </div>
           )}
 
@@ -96,8 +96,8 @@ export default function AuditLog() {
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
               </div>
-              <p>No audit events found</p>
-              <span>Events will appear here as you use your vault</span>
+              <p>No activity yet</p>
+              <span>Changes to your vault will appear here</span>
             </div>
           )}
 
@@ -106,10 +106,10 @@ export default function AuditLog() {
               <div className={styles.tableScroll}>
                 <div className={styles.tableHeader}>
                   <span>Action</span>
-                  <span>Item ID</span>
+                  <span>Item</span>
                   <span>Status</span>
-                  <span>IP Address</span>
-                  <span>Timestamp</span>
+                  <span>IP address</span>
+                  <span>Time</span>
                 </div>
                 {filtered.map((log) => {
                   const meta = ACTION_LABELS[log.actionType] ?? { label: log.actionType, color: 'info' }
@@ -123,12 +123,12 @@ export default function AuditLog() {
                       <span className={styles.itemId}>#{log.vaultItemId}</span>
                       <span>
                         <span className={`${styles.statusBadge} ${log.status === 'SUCCESS' ? styles.statusSuccess : styles.statusFail}`}>
-                          {log.status}
+                          {log.status === 'SUCCESS' ? 'Done' : 'Failed'}
                         </span>
                       </span>
                       <span className={styles.ip}>{log.ipAddress}</span>
                       <span className={styles.timestamp}>
-                        {new Date(log.actionTimestamp).toLocaleString()}
+                        {new Date(log.actionTimestamp).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
                       </span>
                     </div>
                   )

@@ -43,7 +43,7 @@ export default function Trash() {
       await permanentlyDelete(vaultItemId)
       setItems((prev) => prev.filter((i) => i.vaultItemId !== vaultItemId))
     } catch (err) {
-      alert((err as Error).message || 'Failed to permanently delete item')
+      alert((err as Error).message || 'Could not delete this entry')
     } finally {
       setActionLoading((prev) => { const n = { ...prev }; delete n[vaultItemId]; return n })
     }
@@ -52,7 +52,7 @@ export default function Trash() {
   return (
     <main className={styles.main}>
         <div className={styles.wrapper}>
-          <div className={styles.pageHeader}>
+          <div className={`${styles.pageHeader} desktop-only`}>
             <div className={styles.pageTitle}>
               <div className={styles.pageTitleIcon}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -63,7 +63,7 @@ export default function Trash() {
               </div>
               <div>
                 <h1 className={styles.title}>Trash</h1>
-                <p className={styles.sub}>Deleted items — restore or permanently remove them</p>
+                <p className={styles.sub}>Restore an entry, or delete it for good</p>
               </div>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function Trash() {
                 </svg>
               </div>
               <p>Trash is empty</p>
-              <span>Deleted vault items will appear here</span>
+              <span>Entries you delete will appear here</span>
             </div>
           )}
 
@@ -115,9 +115,9 @@ export default function Trash() {
                           {item.websiteUrl && <span>{item.websiteUrl.replace(/^https?:\/\//, '')}</span>}
                         </div>
                         <div className={styles.cardDates}>
-                          <span>Created: {new Date(item.originalCreatedAt).toLocaleDateString()}</span>
+                          <span>Created {new Date(item.originalCreatedAt).toLocaleDateString()}</span>
                           <span className={styles.deletedAt}>
-                            Deleted: {new Date(item.deletedAt).toLocaleDateString()}
+                            Deleted {new Date(item.deletedAt).toLocaleDateString()}
                           </span>
                         </div>
                       </div>
@@ -150,7 +150,7 @@ export default function Trash() {
                             <path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                           </svg>
                         )}
-                        Delete Forever
+                        Delete forever
                       </button>
                     </div>
                   </div>

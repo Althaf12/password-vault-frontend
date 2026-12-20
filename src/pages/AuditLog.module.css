@@ -38,7 +38,7 @@
 
 .title {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0;
 }
@@ -66,7 +66,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 150ms var(--ease);
 }
 
 .filterChip:hover {
@@ -112,7 +112,7 @@
   padding: 1rem 1.25rem;
   border-radius: 12px;
   background: var(--danger-muted);
-  border: 1px solid rgba(248, 113, 113, 0.2);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
   color: var(--danger);
   font-size: 0.875rem;
 }
@@ -168,8 +168,6 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   gap: 1rem;
   align-items: center;
 }
@@ -265,5 +263,137 @@
   .tableHeader,
   .tableRow {
     min-width: 580px;
+  }
+}
+
+/* Unslop: one quiet badge, status as text, mono meta */
+.pageTitleIcon {
+  display: none;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.actionBadge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--raised);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.statusBadge {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.statusSuccess {
+  color: var(--text-secondary);
+}
+
+.statusFail {
+  color: var(--danger);
+}
+
+.itemId,
+.ip,
+.timestamp {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.tableHeader {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.filterChip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.filterChipActive {
+  background: var(--raised);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.actionBadge.badge_danger {
+  color: var(--danger);
+}
+
+.logTable {
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Phones: one scrolling row of filters, two-line entries */
+@media (max-width: 860px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
+  .filterChip {
+    flex: none;
+  }
+
+  .tableHeader {
+    display: none;
+  }
+
+  .tableRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'action time' 'meta status';
+    min-width: 0;
+    row-gap: 4px;
+    padding: 12px 16px;
+  }
+
+  .tableRow > :nth-child(1) {
+    grid-area: action;
+  }
+
+  .tableRow > :nth-child(2) {
+    display: none;
+  }
+
+  .tableRow > :nth-child(3) {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .tableRow > :nth-child(4) {
+    grid-area: meta;
+  }
+
+  .tableRow > :nth-child(5) {
+    grid-area: time;
+    justify-self: end;
+  }
+
+  .tableRow > :has(.statusSuccess) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding: 16px;
   }
 }

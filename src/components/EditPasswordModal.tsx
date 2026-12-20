@@ -192,7 +192,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            Edit Details
+            Edit details
           </button>
           <button
             className={`${styles.tab} ${tab === 'history' ? styles.tabActive : ''}`}
@@ -209,7 +209,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            Version History
+            Version history
             <span className={styles.versionCount}>{item.currentVersion}</span>
           </button>
         </div>
@@ -234,7 +234,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="edit-username">
-                Username / Email
+                Username / email
               </label>
               <input
                 id="edit-username"
@@ -264,7 +264,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="edit-password">
-                New Password
+                New password
                 <span className={styles.labelOptional}>(leave blank to keep current)</span>
               </label>
               <div className={styles.passwordWrap}>
@@ -348,7 +348,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
                 >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Changes saved successfully!
+                Changes saved
               </div>
             )}
 
@@ -374,7 +374,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
                     >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
-                    Save Changes
+                    Save changes
                   </>
                 )}
               </button>
@@ -488,7 +488,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
                       <button
                         className={styles.versionCopyBtn}
                         onClick={() => copyVersion(v.versionNumber)}
-                        title={isCopied ? 'Copied!' : 'Copy password'}
+                        title={isCopied ? 'Copied' : 'Copy password'}
                         aria-label="Copy version password"
                       >
                         {isCopied ? (

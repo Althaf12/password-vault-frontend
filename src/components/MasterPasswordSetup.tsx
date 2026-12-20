@@ -50,18 +50,18 @@ export default function MasterPasswordSetup({ mode }: Props) {
         </div>
 
         <h1 className={styles.title}>
-          {mode === 'setup' ? 'Create Master Password' : 'Unlock Your Vault'}
+          {mode === 'setup' ? 'Create a master password' : 'Unlock your vault'}
         </h1>
         <p className={styles.sub}>
           {mode === 'setup'
-            ? 'Your master password encrypts all vault data client-side. It is never stored or sent to the server.'
-            : 'Enter your master password to decrypt and access your vault.'}
+            ? 'It encrypts everything in your vault, here in your browser. It is never stored or sent to our server.'
+            : 'Enter your master password to open your passwords.'}
         </p>
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
             <label htmlFor="mp-password" className={styles.label}>
-              Master Password
+              Master password
             </label>
             <div className={styles.inputWrap}>
               <input
@@ -70,7 +70,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
                 className={styles.input}
                 value={password}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                placeholder={mode === 'setup' ? 'Create a strong master password' : 'Enter your master password'}
+                placeholder={mode === 'setup' ? 'At least 8 characters' : ''}
                 autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
                 required
                 autoFocus
@@ -100,7 +100,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
           {mode === 'setup' && (
             <div className={styles.field}>
               <label htmlFor="mp-confirm" className={styles.label}>
-                Confirm Master Password
+                Confirm master password
               </label>
               <div className={styles.inputWrap}>
                 <input
@@ -109,7 +109,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
                   className={styles.input}
                   value={confirm}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirm(e.target.value)}
-                  placeholder="Confirm your master password"
+                  placeholder=""
                   autoComplete="new-password"
                   required
                 />
@@ -148,7 +148,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
                     </>
                   )}
                 </svg>
-                {mode === 'setup' ? 'Create Vault' : 'Unlock Vault'}
+                {mode === 'setup' ? 'Create vault' : 'Unlock'}
               </>
             )}
           </button>
@@ -162,7 +162,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
             <span>
-              <strong>Important:</strong> This password cannot be recovered. If you forget it, your encrypted data cannot be decrypted.
+              <strong>It cannot be recovered.</strong> If you forget it, nobody can open your vault, including us.
             </span>
           </div>
         )}

@@ -63,7 +63,7 @@ export default function AddPasswordForm() {
           <line x1="12" y1="8" x2="12" y2="16" />
           <line x1="8" y1="12" x2="16" y2="12" />
         </svg>
-        Add New Password
+        Add new password
       </h2>
 
       <form onSubmit={handleSubmit} className={styles.form}>
@@ -76,13 +76,13 @@ export default function AddPasswordForm() {
             className={styles.input}
             value={form.title}
             onChange={handleChange}
-            placeholder="e.g. Gmail, GitHub, Netflix"
+            placeholder="GitHub, Gmail, Netflix"
             required
           />
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="username" className={styles.label}>Username / Email</label>
+          <label htmlFor="username" className={styles.label}>Username / email</label>
           <input
             id="username"
             name="username"
@@ -157,7 +157,7 @@ export default function AddPasswordForm() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            Password saved and encrypted successfully!
+            Saved and encrypted
           </div>
         )}
 
@@ -165,14 +165,14 @@ export default function AddPasswordForm() {
           {loading ? (
             <>
               <span className={styles.spinner} />
-              Encrypting &amp; Saving…
+              Encrypting…
             </>
           ) : (
             <>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              Save Encrypted Password
+              Save password
             </>
           )}
         </button>

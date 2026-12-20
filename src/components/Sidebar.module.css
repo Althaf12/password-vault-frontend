@@ -1,137 +1,98 @@
 .sidebar {
-  width: 220px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 232px;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  transition: width 0.25s ease;
-  overflow: hidden;
-  position: sticky;
-  top: 60px;
-  height: calc(100vh - 60px);
-  align-self: flex-start;
+  padding: 12px 12px 16px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  transition: width 180ms var(--ease);
 }
 
-.sidebar.collapsed {
-  width: 60px;
+.collapsed {
+  width: 64px;
 }
 
-/* ── Toggle button ── */
-.toggleBtn {
+.brand {
+  height: 32px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 48px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  border-bottom: 1px solid var(--border);
-  transition: background 0.15s, color 0.15s;
-  flex-shrink: 0;
-  font-family: inherit;
+  gap: 10px;
+  padding: 0 4px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
-.toggleBtn:hover {
-  background: var(--hover);
+.brand:hover {
   color: var(--text-primary);
 }
 
-/* ── Section label ── */
-.sectionLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
-  padding: 1rem 1rem 0.4rem;
-  white-space: nowrap;
-  display: block;
+.brand svg {
+  flex: none;
 }
 
-/* ── Nav ── */
 .nav {
-  display: flex;
-  flex-direction: column;
-  padding: 0.5rem 0.5rem;
-  gap: 0.2rem;
-  flex: 1;
+  display: grid;
+  gap: 2px;
 }
 
-.navItem {
+.navItem,
+.collapse {
+  height: 36px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 10px;
-  text-decoration: none;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
   color: var(--text-secondary);
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background 0.15s, color 0.15s;
   white-space: nowrap;
   overflow: hidden;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.navItem svg,
+.collapse svg {
+  flex: none;
+  color: var(--text-tertiary);
 }
 
 .navItem:hover {
-  background: var(--hover);
+  background: var(--surface);
   color: var(--text-primary);
 }
 
-.navItem.active {
-  background: var(--accent-muted);
+.active {
+  background: var(--raised);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.active svg {
   color: var(--accent);
 }
 
-.navIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+.collapse {
+  margin-top: auto;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--text-tertiary);
 }
 
-.navLabel {
-  font-size: 0.875rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.collapse:hover {
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
-/* ── Mobile: hide sidebar completely, show as overlay when open ── */
-@media (max-width: 768px) {
-  .sidebar {
-    position: fixed;
-    left: 0;
-    top: 60px;
-    height: calc(100vh - 60px);
-    width: 220px;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    z-index: 200;
-    box-shadow: none;
-  }
-
-  .sidebar.mobileOpen {
-    transform: translateX(0);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
-  }
-
-  /* Override collapsed — on mobile the sidebar is either fully shown or hidden */
-  .sidebar.collapsed {
-    width: 220px;
-  }
-
-  /* Hide the desktop toggle button on mobile */
-  .toggleBtn {
-    display: none;
-  }
-
-  /* Always show section label and nav labels when sidebar is open on mobile */
-  .sectionLabel,
-  .navLabel {
-    display: block;
-  }
+.collapsed .label {
+  display: none;
 }

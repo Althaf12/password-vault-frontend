@@ -90,12 +90,6 @@ export default function PasswordList() {
     }
   }
 
-  // colour palette for service icons (cycles by index)
-  const ICON_COLORS = [
-    '#818cf8', '#34d399', '#fb923c', '#f472b6',
-    '#38bdf8', '#a78bfa', '#facc15', '#4ade80',
-  ]
-
   if (loading) {
     return (
       <div className={styles.loading}>
@@ -139,7 +133,7 @@ export default function PasswordList() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
           </svg>
-          Saved Passwords
+          Saved passwords
         </h2>
         <span className={styles.count}>{items.length}</span>
         <div className={styles.viewToggle}>
@@ -169,8 +163,7 @@ export default function PasswordList() {
       </div>
 
       <div className={`${styles.grid} ${viewMode === 'list' ? styles.listView : ''}`}>
-        {items.map((item, idx) => {
-          const iconColor = ICON_COLORS[idx % ICON_COLORS.length]
+        {items.map((item) => {
           const isRevealed = revealed[item.vaultItemId] !== undefined
           const isRevLoading = revealLoading[item.vaultItemId]
           const isCopied = copied[item.vaultItemId]
@@ -178,7 +171,7 @@ export default function PasswordList() {
           return (
             <div key={item.vaultItemId} className={styles.card}>
               <div className={styles.cardHeader}>
-                <div className={styles.serviceIcon} style={{ background: `${iconColor}22`, color: iconColor, borderColor: `${iconColor}44` }}>
+                <div className={styles.serviceIcon}>
                   {item.title.charAt(0).toUpperCase()}
                 </div>
                 <div className={styles.serviceInfo}>
@@ -200,7 +193,7 @@ export default function PasswordList() {
                   <button
                     className={styles.copyBtn}
                     onClick={() => copyPassword(item)}
-                    title={isCopied ? 'Copied!' : 'Copy password'}
+                    title={isCopied ? 'Copied' : 'Copy password'}
                     aria-label="Copy password"
                   >
                     {isCopied ? (

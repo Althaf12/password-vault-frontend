@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children }: Props) {
     return (
       <div className={styles.centered}>
         <div className={styles.spinner} />
-        <p className={styles.loadingText}>Checking authentication…</p>
+        <p className={styles.loadingText}>Checking your session…</p>
       </div>
     )
   }
@@ -27,10 +27,10 @@ export default function ProtectedRoute({ children }: Props) {
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         </div>
-        <h2 className={styles.heading}>Login Required</h2>
+        <h2 className={styles.heading}>Sign in required</h2>
         <p className={styles.subtext}>Sign in to access your password vault</p>
         <button className={styles.loginBtn} onClick={handleLogin}>
-          Sign In
+          Sign in
         </button>
       </div>
     )
