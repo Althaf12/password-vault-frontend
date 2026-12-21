@@ -3,6 +3,7 @@ import { useVault } from '../context/VaultContext'
 import { updateVaultItem, addVersion, listVersions, getVersion } from '../vault/vaultService'
 import type { VaultItemResponse, VaultItemVersionSummary } from '../vault/types'
 import styles from './EditPasswordModal.module.css'
+import { copySecret } from '../vault/clipboard'
 
 interface Props {
   item: VaultItemResponse
@@ -113,7 +114,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
         const detail = await getVersion(item.vaultItemId, versionNumber)
         plain = await decryptPw(detail.passwordEncrypted, detail.encryptionIv)
       }
-      await navigator.clipboard.writeText(plain)
+      await copySecret(plain)
       setCopiedVersion((prev) => ({ ...prev, [versionNumber]: true }))
       setTimeout(
         () =>

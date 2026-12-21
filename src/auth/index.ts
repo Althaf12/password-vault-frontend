@@ -2,4 +2,3 @@ export { default as authService, login, loginWithGoogle, checkAuth, refreshAuth,
 export type { AuthUser, LoginResult } from './authService'
 export { AUTH_BASE_URL, MAIN_SITE_URL, APP_BASE_URL, API_BASE_URL, getLoginUrl, getRegistrationUrl, getLogoutUrl, getAuthMeUrl, getRefreshUrl } from './config'
 export { authFetch } from './httpClient'
-export { parseCookies, getCookie, getAuthFromCookies, isAuthenticatedViaCookies, clearAuthCookies } from './cookies'

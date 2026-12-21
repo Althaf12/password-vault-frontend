@@ -48,7 +48,34 @@ export interface KdfParams {
  * Derive a 256-bit AES-GCM key from a master password using Argon2id.
  * Returns a CryptoKey that can be used for AES-256-GCM encrypt/decrypt.
  */
+/**
+ * Limits on what the server may ask for, matching VaultService on the backend. A server that
+ * asked for less could make the key easy to guess; one that asked for more could freeze the tab.
+ */
+export const KDF_LIMITS = {
+  minIterations: 2,
+  maxIterations: 10,
+  minMemoryKb: 19_456, // 19 MiB, the OWASP minimum
+  maxMemoryKb: 1_048_576, // 1 GiB
+  maxParallelism: 16,
+  minSaltBytes: 16,
+} as const
+
+export function assertSafeKdfParams(params: KdfParams): void {
+  const L = KDF_LIMITS
+  const salt = fromBase64(params.kdfSalt)
+  const ok =
+    Number.isInteger(params.kdfIterations) && params.kdfIterations >= L.minIterations && params.kdfIterations <= L.maxIterations &&
+    Number.isInteger(params.kdfMemoryKb) && params.kdfMemoryKb >= L.minMemoryKb && params.kdfMemoryKb <= L.maxMemoryKb &&
+    Number.isInteger(params.kdfParallelism) && params.kdfParallelism >= 1 && params.kdfParallelism <= L.maxParallelism &&
+    salt.length >= L.minSaltBytes
+  if (!ok) {
+    throw new Error('This vault\'s encryption settings are outside the safe range, so it was not opened')
+  }
+}
+
 export async function deriveKey(masterPassword: string, params: KdfParams): Promise<CryptoKey> {
+  assertSafeKdfParams(params)
   const saltBytes = fromBase64(params.kdfSalt)
 
   const keyMaterial = await argon2id({

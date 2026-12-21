@@ -19,8 +19,8 @@ export default function MasterPasswordSetup({ mode }: Props) {
     setError(null)
 
     if (mode === 'setup') {
-      if (password.length < 8) {
-        setError('Master password must be at least 8 characters')
+      if (password.length < 12) {
+        setError('Use at least 12 characters')
         return
       }
       if (password !== confirm) {
@@ -70,7 +70,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
                 className={styles.input}
                 value={password}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                placeholder={mode === 'setup' ? 'At least 8 characters' : ''}
+                placeholder={mode === 'setup' ? 'At least 12 characters' : ''}
                 autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
                 required
                 autoFocus

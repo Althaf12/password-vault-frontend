@@ -4,6 +4,7 @@ import { listVaultItems, deleteVaultItem, getVersion } from '../vault/vaultServi
 import type { VaultItemResponse } from '../vault/types'
 import EditPasswordModal from './EditPasswordModal'
 import styles from './PasswordList.module.css'
+import { copySecret } from '../vault/clipboard'
 
 type ViewMode = 'grid' | 'list'
 type EditState = { item: VaultItemResponse; tab: 'edit' | 'history' } | null
@@ -74,7 +75,7 @@ export default function PasswordList() {
         const versionDetail = await getVersion(id, item.currentVersion)
         plain = await decryptPw(versionDetail.passwordEncrypted, versionDetail.encryptionIv)
       }
-      await navigator.clipboard.writeText(plain)
+      await copySecret(plain)
       setCopied((prev) => ({ ...prev, [id]: true }))
       setTimeout(() => setCopied((prev) => { const n = { ...prev }; delete n[id]; return n }), 2000)
     } catch { /* ignore */ }
@@ -193,7 +194,7 @@ export default function PasswordList() {
                   <button
                     className={styles.copyBtn}
                     onClick={() => copyPassword(item)}
-                    title={isCopied ? 'Copied' : 'Copy password'}
+                    title={isCopied ? 'Copied, clears in 30 seconds' : 'Copy password'}
                     aria-label="Copy password"
                   >
                     {isCopied ? (

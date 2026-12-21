@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useAuth } from './AuthContext'
-import { getCryptoSettings, saveCryptoSettings } from '../vault/vaultService'
+import { getCryptoSettings, saveCryptoSettings, listVaultItems, getVersion } from '../vault/vaultService'
 import {
   deriveKey,
   generateSalt,
@@ -52,6 +52,9 @@ const DEFAULT_KDF = {
   kdfMemoryKb: 65536,
   kdfParallelism: 4,
 }
+
+/** The vault locks itself after this long without a click, key press or touch. */
+const IDLE_LOCK_MS = 15 * 60_000
 
 // ── Context ───────────────────────────────────────────────────────────
 
@@ -118,9 +121,20 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 
       const key = await deriveKey(masterPassword, settings)
 
-      // Quick sanity check: we can't verify the key against stored data without
-      // a verification ciphertext, so we trust the user input here.
-      // Decryption failures on first use will surface as crypto errors.
+      // Check the key against a saved password before opening, so a mistyped master password
+      // cannot open the vault and then save new items under a key that is not the real one.
+      // AES-GCM refuses to decrypt with the wrong key. An empty vault has nothing to check.
+      const items = await listVaultItems()
+      if (items.length > 0) {
+        const newest = items.reduce((a, b) => (a.updatedAt >= b.updatedAt ? a : b))
+        const version = await getVersion(newest.vaultItemId, newest.currentVersion)
+        try {
+          await decryptPassword(version.passwordEncrypted, version.encryptionIv, key)
+        } catch {
+          return 'That master password is not right'
+        }
+      }
+
       derivedKeyRef.current = key
       setCryptoSettings(settings)
       setLockState('unlocked')
@@ -135,6 +149,22 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     derivedKeyRef.current = null
     setLockState('locked')
   }, [])
+
+  // ── Lock when idle ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (lockState !== 'unlocked') return
+    let timer = setTimeout(lock, IDLE_LOCK_MS)
+    const reset = () => {
+      clearTimeout(timer)
+      timer = setTimeout(lock, IDLE_LOCK_MS)
+    }
+    const events = ['pointerdown', 'keydown', 'touchstart'] as const
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }))
+    return () => {
+      clearTimeout(timer)
+      events.forEach((e) => window.removeEventListener(e, reset))
+    }
+  }, [lockState, lock])
 
   // ── Encrypt ────────────────────────────────────────────────────────
   const encryptPw = useCallback(async (plain: string): Promise<EncryptResult> => {

@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
 import { checkAuth, toSessionData, logout as ssoLogout, redirectToLogin } from '../auth/authService'
-import { clearAuthCookies } from '../auth/cookies'
 import { MAIN_SITE_URL } from '../auth/config'
 import type { SessionData } from '../types/app'
 
@@ -74,7 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Clear React state
     setSession(GUEST_SESSION)
     saveSession(null)
-    clearAuthCookies()
 
     if (isGuest) {
       window.location.reload()
