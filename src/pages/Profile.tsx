@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useVault } from '../context/VaultContext'
-import { listVaultItems } from '../vault/vaultService'
+import { useMfa, isMfaCancelled } from '../context/MfaContext'
+import { getMfaStatus, listVaultItems, regenerateRecoveryCodes } from '../vault/vaultService'
+import type { MfaStatus } from '../vault/types'
 import styles from './Profile.module.css'
 
 export default function Profile() {
@@ -10,6 +12,23 @@ export default function Profile() {
   const { lockState } = useVault()
   const [passwordCount, setPasswordCount] = useState<number | null>(null)
   const [lastChange, setLastChange] = useState<string | null>(null)
+  const { withMfa } = useMfa()
+  const [mfa, setMfa] = useState<MfaStatus | null>(null)
+  const [newCodes, setNewCodes] = useState<string[] | null>(null)
+  const [mfaError, setMfaError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getMfaStatus().then(setMfa).catch(() => setMfa(null))
+  }, [newCodes])
+
+  const replaceCodes = async () => {
+    setMfaError(null)
+    try {
+      setNewCodes(await withMfa(regenerateRecoveryCodes, 'Enter your authenticator code to replace your recovery codes'))
+    } catch (err) {
+      if (!isMfaCancelled(err)) setMfaError((err as Error).message || 'Could not make new codes')
+    }
+  }
 
   useEffect(() => {
     if (lockState === 'unlocked') {
@@ -117,6 +136,38 @@ export default function Profile() {
                     </span>
                   </div>
                 </div>
+              </section>
+
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                  Vault authenticator
+                </h2>
+                <div className={styles.infoGrid}>
+                  <div className={styles.infoItem}>
+                    <span className={styles.infoLabel}>Status</span>
+                    <span className={styles.infoValue}>{mfa ? (mfa.enabled ? 'On' : 'Not set up') : '…'}</span>
+                  </div>
+                  <div className={styles.infoItem}>
+                    <span className={styles.infoLabel}>Recovery codes left</span>
+                    <span className={styles.infoValue}>{mfa?.enabled ? mfa.recoveryCodesLeft : '—'}</span>
+                  </div>
+                </div>
+                {mfa?.enabled && (
+                  <button className={styles.backBtn} style={{ marginTop: 12 }} onClick={replaceCodes}>
+                    Make new recovery codes
+                  </button>
+                )}
+                {mfaError && <p className={styles.email} role="alert">{mfaError}</p>}
+                {newCodes && (
+                  <div style={{ marginTop: 12 }}>
+                    <p className={styles.email}>Your old codes no longer work. Store these somewhere safe; they are shown once.</p>
+                    <pre className={styles.codes}>{newCodes.join('\n')}</pre>
+                  </div>
+                )}
               </section>
             </div>
 

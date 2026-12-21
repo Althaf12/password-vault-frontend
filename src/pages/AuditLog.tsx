@@ -12,6 +12,12 @@ const ACTION_LABELS: Record<AuditActionType, { label: string; color: string }> =
   DELETE:           { label: 'Moved to trash',             color: 'danger' },
   RESTORE:          { label: 'Restored',            color: 'success' },
   PERMANENT_DELETE: { label: 'Deleted forever',   color: 'danger' },
+  VIEW_QUESTIONS:   { label: 'Viewed security questions', color: 'warning' },
+  ADD_QUESTIONS:    { label: 'Changed security questions', color: 'accent' },
+  MFA_ENABLED:      { label: 'Authenticator set up', color: 'success' },
+  MFA_FAILED:       { label: 'Wrong authenticator code', color: 'danger' },
+  MFA_RECOVERED:    { label: 'Recovery code used', color: 'warning' },
+  MFA_RECOVERY_CODES: { label: 'New recovery codes', color: 'info' },
 }
 
 export default function AuditLog() {
@@ -36,7 +42,7 @@ export default function AuditLog() {
   }, [])
 
   const filtered = filter === 'ALL' ? logs : logs.filter((l) => l.actionType === filter)
-  const actionTypes: string[] = ['ALL', 'CREATE', 'VIEW', 'VIEW_PASSWORD', 'UPDATE', 'ADD_VERSION', 'DELETE', 'RESTORE', 'PERMANENT_DELETE']
+  const actionTypes: string[] = ['ALL', 'CREATE', 'VIEW', 'VIEW_PASSWORD', 'UPDATE', 'ADD_VERSION', 'DELETE', 'RESTORE', 'PERMANENT_DELETE', 'VIEW_QUESTIONS', 'ADD_QUESTIONS', 'MFA_FAILED']
 
   return (
     <main className={styles.main}>

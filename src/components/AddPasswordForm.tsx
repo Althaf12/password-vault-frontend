@@ -14,7 +14,7 @@ interface FormState {
 const EMPTY: FormState = { title: '', username: '', websiteUrl: '', password: '', notes: '' }
 
 export default function AddPasswordForm() {
-  const { encryptPw, bumpVaultVersion } = useVault()
+  const { encryptPassword, encryptDetails, bumpVaultVersion } = useVault()
   const [form, setForm] = useState<FormState>(EMPTY)
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -32,13 +32,20 @@ export default function AddPasswordForm() {
     setLoading(true)
 
     try {
-      // Encrypt password client-side before sending to server
-      const { passwordEncrypted, encryptionIv, encryptionAlgo } = await encryptPw(form.password)
+      // Everything is encrypted here, bound to a new random ID for this entry. The server stores
+      // only ciphertext: not the password, and not the title, website or username either.
+      const itemUid = crypto.randomUUID()
+      const { passwordEncrypted, encryptionIv, encryptionAlgo } = await encryptPassword(form.password, itemUid)
+      const details = await encryptDetails(itemUid, {
+        title: form.title.trim(),
+        username: form.username,
+        websiteUrl: form.websiteUrl,
+        notes: form.notes,
+      })
 
       await createVaultItem({
-        title: form.title,
-        username: form.username || undefined,
-        websiteUrl: form.websiteUrl || undefined,
+        itemUid,
+        ...details,
         passwordEncrypted,
         encryptionIv,
         encryptionAlgo,

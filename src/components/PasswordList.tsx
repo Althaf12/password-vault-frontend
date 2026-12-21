@@ -1,17 +1,25 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useVault } from '../context/VaultContext'
+import { isMfaCancelled, useMfa } from '../context/MfaContext'
 import { listVaultItems, deleteVaultItem, getVersion } from '../vault/vaultService'
-import type { VaultItemResponse } from '../vault/types'
-import EditPasswordModal from './EditPasswordModal'
+import type { VaultEntry } from '../vault/types'
+import EditPasswordModal, { type ActiveTab } from './EditPasswordModal'
+import SecretText from './SecretText'
 import styles from './PasswordList.module.css'
 import { copySecret } from '../vault/clipboard'
 
 type ViewMode = 'grid' | 'list'
-type EditState = { item: VaultItemResponse; tab: 'edit' | 'history' } | null
+type EditState = { item: VaultEntry; tab: ActiveTab } | null
+
+/** A revealed password hides itself again after this long. */
+const REVEAL_MS = 30_000
 
 export default function PasswordList() {
-  const { vaultVersion, decryptPw, bumpVaultVersion } = useVault()
-  const [items, setItems] = useState<VaultItemResponse[]>([])
+  const { vaultVersion, decryptPassword, openEntry, bumpVaultVersion } = useVault()
+  const { withMfa } = useMfa()
+  const [items, setItems] = useState<VaultEntry[]>([])
+  const [notice, setNotice] = useState<string | null>(null)
+  const hideTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -34,13 +42,13 @@ export default function PasswordList() {
     setError(null)
     try {
       const data = await listVaultItems()
-      setItems(data)
+      setItems(await Promise.all(data.map(openEntry)))
     } catch (err) {
       setError((err as Error).message || 'Failed to load vault items')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [openEntry])
 
   useEffect(() => {
     fetchItems()
@@ -49,36 +57,61 @@ export default function PasswordList() {
     setRevealLoading({})
   }, [fetchItems, vaultVersion])
 
-  const toggleReveal = async (item: VaultItemResponse) => {
+  // Hide everything that is shown when the list goes away
+  useEffect(() => {
+    const timers = hideTimers.current
+    return () => Object.values(timers).forEach(clearTimeout)
+  }, [])
+
+  const hide = (id: number) => {
+    clearTimeout(hideTimers.current[id])
+    delete hideTimers.current[id]
+    setRevealed((prev) => { const n = { ...prev }; delete n[id]; return n })
+  }
+
+  /** Fetches and decrypts the current password; the server asks for an authenticator code. */
+  const fetchPassword = async (item: VaultEntry, purpose: string) => {
+    const detail = await withMfa(
+      (code) => getVersion(item.vaultItemId, item.currentVersion, code),
+      `Enter your authenticator code to ${purpose} the password for ${item.details.title}`,
+    )
+    return decryptPassword(detail, item.itemUid)
+  }
+
+  const showError = (err: unknown) => {
+    if (isMfaCancelled(err)) return
+    setNotice((err as Error).message || 'Could not open this password')
+    setTimeout(() => setNotice(null), 5000)
+  }
+
+  const toggleReveal = async (item: VaultEntry) => {
     const id = item.vaultItemId
     if (revealed[id] !== undefined) {
-      setRevealed((prev) => { const n = { ...prev }; delete n[id]; return n })
+      hide(id)
       return
     }
     setRevealLoading((prev) => ({ ...prev, [id]: true }))
     try {
-      const versionDetail = await getVersion(id, item.currentVersion)
-      const plain = await decryptPw(versionDetail.passwordEncrypted, versionDetail.encryptionIv)
+      const plain = await fetchPassword(item, 'see')
       setRevealed((prev) => ({ ...prev, [id]: plain }))
-    } catch {
-      setRevealed((prev) => ({ ...prev, [id]: '[Decryption failed]' }))
+      hideTimers.current[id] = setTimeout(() => hide(id), REVEAL_MS)
+    } catch (err) {
+      showError(err)
     } finally {
       setRevealLoading((prev) => { const n = { ...prev }; delete n[id]; return n })
     }
   }
 
-  const copyPassword = async (item: VaultItemResponse) => {
+  const copyPassword = async (item: VaultEntry) => {
     const id = item.vaultItemId
     try {
-      let plain = revealed[id]
-      if (!plain) {
-        const versionDetail = await getVersion(id, item.currentVersion)
-        plain = await decryptPw(versionDetail.passwordEncrypted, versionDetail.encryptionIv)
-      }
+      const plain = revealed[id] ?? (await fetchPassword(item, 'copy'))
       await copySecret(plain)
       setCopied((prev) => ({ ...prev, [id]: true }))
       setTimeout(() => setCopied((prev) => { const n = { ...prev }; delete n[id]; return n }), 2000)
-    } catch { /* ignore */ }
+    } catch (err) {
+      showError(err)
+    }
   }
 
   const handleDelete = async (id: number) => {
@@ -163,6 +196,12 @@ export default function PasswordList() {
         </div>
       </div>
 
+      {notice && (
+        <div className={styles.notice} role="alert">
+          {notice}
+        </div>
+      )}
+
       <div className={`${styles.grid} ${viewMode === 'list' ? styles.listView : ''}`}>
         {items.map((item) => {
           const isRevealed = revealed[item.vaultItemId] !== undefined
@@ -173,18 +212,18 @@ export default function PasswordList() {
             <div key={item.vaultItemId} className={styles.card}>
               <div className={styles.cardHeader}>
                 <div className={styles.serviceIcon}>
-                  {item.title.charAt(0).toUpperCase()}
+                  {(item.details.title || '?').charAt(0).toUpperCase()}
                 </div>
                 <div className={styles.serviceInfo}>
-                  <h3 className={styles.serviceName}>{item.title}</h3>
-                  <span className={styles.username}>{item.username || item.websiteUrl || '—'}</span>
+                  <h3 className={styles.serviceName}>{item.details.title}</h3>
+                  <span className={styles.username}>{item.details.username || item.details.websiteUrl || '—'}</span>
                 </div>
                 <div className={styles.cardActions}>
                   <button
                     className={styles.editBtn}
                     onClick={() => setEditState({ item, tab: 'edit' })}
                     title="Edit"
-                    aria-label={`Edit ${item.title}`}
+                    aria-label={`Edit ${item.details.title}`}
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -211,7 +250,7 @@ export default function PasswordList() {
                     className={styles.deleteBtn}
                     onClick={() => handleDelete(item.vaultItemId)}
                     title="Move to trash"
-                    aria-label={`Delete ${item.title}`}
+                    aria-label={`Delete ${item.details.title}`}
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6" />
@@ -222,9 +261,9 @@ export default function PasswordList() {
                 </div>
               </div>
 
-              {item.websiteUrl && (
+              {safeUrl(item.details.websiteUrl) && (
                 <a
-                  href={item.websiteUrl}
+                  href={safeUrl(item.details.websiteUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.websiteLink}
@@ -233,14 +272,16 @@ export default function PasswordList() {
                     <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                   </svg>
-                  {item.websiteUrl.replace(/^https?:\/\//, '')}
+                  {item.details.websiteUrl.replace(/^https?:\/\//, '')}
                 </a>
               )}
 
               <div className={`${styles.passwordRow} ${isRevealed ? styles.passwordRowRevealed : ''}`}>
-                <code className={styles.passwordText}>
-                  {isRevLoading ? '…' : isRevealed ? (revealed[item.vaultItemId] ?? '') : '••••••••••••'}
-                </code>
+                {isRevealed && !isRevLoading ? (
+                  <SecretText value={revealed[item.vaultItemId] ?? ''} label={`Password for ${item.details.title}`} />
+                ) : (
+                  <code className={styles.passwordText}>{isRevLoading ? '…' : '••••••••••••'}</code>
+                )}
                 <button
                   className={styles.toggleBtn}
                   onClick={() => toggleReveal(item)}
@@ -277,6 +318,15 @@ export default function PasswordList() {
                   </svg>
                   <span className={styles.versionBadge}>v{item.currentVersion}</span>
                 </button>
+                {item.currentQuestionsVersion != null && (
+                  <button
+                    className={styles.versionHistoryBtn}
+                    onClick={() => setEditState({ item, tab: 'questions' })}
+                    title="Security questions"
+                  >
+                    Security questions
+                  </button>
+                )}
                 <span className={styles.metaDate}>
                   {new Date(item.updatedAt).toLocaleDateString()}
                 </span>
@@ -299,4 +349,14 @@ export default function PasswordList() {
       )}
     </section>
   )
+}
+
+/** Only http(s) links are shown as links; anything else (javascript:, data:) is not clickable. */
+function safeUrl(url: string): string | undefined {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : undefined
+  } catch {
+    return undefined
+  }
 }

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { listTrash, restoreFromTrash, permanentlyDelete } from '../vault/vaultService'
-import type { TrashItemResponse } from '../vault/types'
+import type { ItemDetails, TrashItemResponse } from '../vault/types'
+import { useVault } from '../context/VaultContext'
 import styles from './Trash.module.css'
 
 export default function Trash() {
-  const [items, setItems] = useState<TrashItemResponse[]>([])
+  const { trashDetails, lockState } = useVault()
+  const [items, setItems] = useState<(TrashItemResponse & { details: ItemDetails | null })[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState<Record<number, boolean>>({})
@@ -14,7 +16,8 @@ export default function Trash() {
     setError(null)
     try {
       const data = await listTrash()
-      setItems(data)
+      // Names are encrypted: they show only while the vault is unlocked
+      setItems(await Promise.all(data.map(async (t) => ({ ...t, details: await trashDetails(t) }))))
     } catch (err) {
       setError((err as Error).message || 'Failed to load trash')
     } finally {
@@ -22,7 +25,8 @@ export default function Trash() {
     }
   }
 
-  useEffect(() => { fetchTrash() }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchTrash() }, [lockState])
 
   const handleRestore = async (vaultItemId: number) => {
     setActionLoading((prev) => ({ ...prev, [vaultItemId]: true }))
@@ -106,13 +110,14 @@ export default function Trash() {
                   <div key={item.deletedId} className={styles.card}>
                     <div className={styles.cardInfo}>
                       <div className={styles.cardIcon}>
-                        {item.title.charAt(0).toUpperCase()}
+                        {(item.details?.title || '•').charAt(0).toUpperCase()}
                       </div>
                       <div className={styles.cardDetails}>
-                        <h3 className={styles.cardTitle}>{item.title}</h3>
+                        <h3 className={styles.cardTitle}>{item.details?.title || 'Encrypted entry'}</h3>
                         <div className={styles.cardMeta}>
-                          {item.username && <span>{item.username}</span>}
-                          {item.websiteUrl && <span>{item.websiteUrl.replace(/^https?:\/\//, '')}</span>}
+                          {!item.details && <span>Unlock the vault to see its name</span>}
+                          {item.details?.username && <span>{item.details.username}</span>}
+                          {item.details?.websiteUrl && <span>{item.details.websiteUrl.replace(/^https?:\/\//, '')}</span>}
                         </div>
                         <div className={styles.cardDates}>
                           <span>Created {new Date(item.originalCreatedAt).toLocaleDateString()}</span>

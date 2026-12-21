@@ -4,12 +4,13 @@ import { useVault } from '../context/VaultContext'
 import PasswordList from '../components/PasswordList'
 import AddPasswordForm from '../components/AddPasswordForm'
 import MasterPasswordSetup from '../components/MasterPasswordSetup'
+import MfaSetup from '../components/MfaSetup'
 import styles from './Home.module.css'
 
 const facts = [
   { icon: Lock, title: 'Encrypted in your browser', text: 'Each password is encrypted with AES-256-GCM before it is sent' },
   { icon: KeyRound, title: 'Only you hold the key', text: 'Your key comes from your master password through Argon2id. We never receive either' },
-  { icon: ShieldCheck, title: 'Activity log', text: 'Every change is recorded with its time and IP address' },
+  { icon: ShieldCheck, title: 'A code for every view', text: 'Seeing or copying a password also needs a code from your authenticator app' },
   { icon: History, title: 'Version history', text: 'Up to 20 earlier versions of each entry, ready to restore' },
 ]
 
@@ -71,6 +72,8 @@ export default function Home() {
 
   return (
     <main className={styles.main}>
+      {lockState === 'mfa-setup' && <MfaSetup />}
+
       {showVaultGate && <MasterPasswordSetup mode={lockState === 'no-settings' ? 'setup' : 'unlock'} />}
 
       {lockState === 'unlocked' && (

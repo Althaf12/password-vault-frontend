@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { VaultProvider } from './context/VaultContext'
+import { MfaProvider } from './context/MfaContext'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
@@ -13,6 +14,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <MfaProvider>
         <VaultProvider>
           <Layout>
             <Routes>
@@ -44,6 +46,7 @@ export default function App() {
             </Routes>
           </Layout>
         </VaultProvider>
+        </MfaProvider>
       </AuthProvider>
     </ThemeProvider>
   )

@@ -27,6 +27,9 @@ function processQueue(success: boolean): void {
 
 // ─── Public API ─────────────────────────────────────────────────────
 
+/** A failed request: the HTTP status, and the server's error code when it sent one (e.g. MFA_INVALID). */
+export type ApiRequestError = Error & { status: number; code?: string }
+
 /**
  * Authenticated fetch wrapper.
  * - Prepends API_BASE_URL unless the path already starts with "http".
@@ -94,8 +97,16 @@ export async function authFetch<T = unknown>(
 
   if (!res.ok) {
     const text = await res.text().catch(() => '')
-    const err = new Error(`Request failed: ${res.status} ${url} — ${text}`) as Error & { status: number }
+    let body: { message?: string; code?: string } | null = null
+    try {
+      body = text ? JSON.parse(text) : null
+    } catch {
+      body = null
+    }
+    // Show the server's own message when it sent one
+    const err = new Error(body?.message || `Request failed (${res.status})`) as ApiRequestError
     err.status = res.status
+    err.code = body?.code
     throw err
   }
 

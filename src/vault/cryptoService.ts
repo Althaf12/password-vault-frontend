@@ -182,3 +182,45 @@ export async function decryptNotes(
 
   return new TextDecoder().decode(plainBuffer)
 }
+
+// ── Bound encryption (AES-256-GCM with associated data) ─────────────
+//
+// Everything written since the vault authenticator arrived is bound to where it belongs: the
+// user, and the entry's itemUid. The server cannot move a ciphertext to another entry or user
+// (for example, show one entry's password under another entry's name): decryption then fails.
+
+/** encryptionAlgo / metaAlgo value of ciphertexts bound with associated data */
+export const BOUND_ALGO = 'AES-256-GCM/AAD-v1'
+
+export const KEY_CHECK_PLAINTEXT = 'eternivity-password-vault/key-check/v1'
+
+export const aad = {
+  keyCheck: (userId: string) => `pv:kc:v1:${userId}`,
+  details: (userId: string, itemUid: string) => `pv:meta:v1:${userId}:${itemUid}`,
+  password: (userId: string, itemUid: string) => `pv:pw:v1:${userId}:${itemUid}`,
+  questions: (userId: string, itemUid: string) => `pv:qa:v1:${userId}:${itemUid}`,
+}
+
+export interface Sealed {
+  ciphertext: string // base64
+  iv: string // base64
+}
+
+export async function seal(plaintext: string, key: CryptoKey, associatedData: string): Promise<Sealed> {
+  const iv = toArrayBuffer(crypto.getRandomValues(new Uint8Array(12)))
+  const cipherBuffer = await crypto.subtle.encrypt(
+    { name: ALGO, iv, additionalData: new TextEncoder().encode(associatedData) },
+    key,
+    new TextEncoder().encode(plaintext),
+  )
+  return { ciphertext: toBase64(cipherBuffer), iv: toBase64(iv.buffer) }
+}
+
+export async function open(ciphertext: string, iv: string, key: CryptoKey, associatedData: string): Promise<string> {
+  const plainBuffer = await crypto.subtle.decrypt(
+    { name: ALGO, iv: fromBase64(iv), additionalData: new TextEncoder().encode(associatedData) },
+    key,
+    fromBase64(ciphertext),
+  )
+  return new TextDecoder().decode(plainBuffer)
+}

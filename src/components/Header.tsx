@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Lock, LockOpen, LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { LayoutGrid, Lock, LockOpen, LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { MAIN_SITE_URL } from '../auth/config'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useVault } from '../context/VaultContext'
@@ -110,6 +111,10 @@ export default function Header({ isPhone = false, showBrand = false }: HeaderPro
                   <UserRound size={16} strokeWidth={1.5} />
                   Profile
                 </Link>
+                <a href={MAIN_SITE_URL} className={styles.menuItem} role="menuitem">
+                  <LayoutGrid size={16} strokeWidth={1.5} />
+                  All Eternivity apps
+                </a>
                 <button className={styles.menuItem} onClick={handleLogout} role="menuitem">
                   <LogOut size={16} strokeWidth={1.5} />
                   Sign out

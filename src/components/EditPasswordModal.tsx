@@ -1,27 +1,32 @@
 import { useState, useEffect, type FormEvent, type ChangeEvent } from 'react'
 import { useVault } from '../context/VaultContext'
+import { isMfaCancelled, useMfa } from '../context/MfaContext'
 import { updateVaultItem, addVersion, listVersions, getVersion } from '../vault/vaultService'
-import type { VaultItemResponse, VaultItemVersionSummary } from '../vault/types'
+import type { VaultEntry, VaultItemVersionSummary } from '../vault/types'
 import styles from './EditPasswordModal.module.css'
 import { copySecret } from '../vault/clipboard'
+import SecretText from './SecretText'
+import SecurityQuestions from './SecurityQuestions'
 
 interface Props {
-  item: VaultItemResponse
+  item: VaultEntry
   initialTab?: ActiveTab
   onClose: () => void
   onSaved: () => void
 }
 
-type ActiveTab = 'edit' | 'history'
+// eslint-disable-next-line react-refresh/only-export-components
+export type ActiveTab = 'edit' | 'history' | 'questions'
 
 export default function EditPasswordModal({ item, initialTab, onClose, onSaved }: Props) {
-  const { encryptPw, decryptPw } = useVault()
+  const { encryptPassword, decryptPassword, encryptDetails } = useVault()
+  const { withMfa } = useMfa()
   const [tab, setTab] = useState<ActiveTab>(initialTab ?? 'edit')
 
   // ── Edit state ────────────────────────────────────────────────────
-  const [title, setTitle] = useState(item.title)
-  const [username, setUsername] = useState(item.username ?? '')
-  const [websiteUrl, setWebsiteUrl] = useState(item.websiteUrl ?? '')
+  const [title, setTitle] = useState(item.details.title)
+  const [username, setUsername] = useState(item.details.username)
+  const [websiteUrl, setWebsiteUrl] = useState(item.details.websiteUrl)
   const [newPassword, setNewPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -35,6 +40,21 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
   const [revealedVersions, setRevealedVersions] = useState<Record<number, string>>({})
   const [revealLoadingVersions, setRevealLoadingVersions] = useState<Record<number, boolean>>({})
   const [copiedVersion, setCopiedVersion] = useState<Record<number, boolean>>({})
+  const [historyNotice, setHistoryNotice] = useState<string | null>(null)
+
+  /** Fetches one version's password; the server asks for an authenticator code. */
+  const fetchVersion = async (versionNumber: number) => {
+    const detail = await withMfa(
+      (code) => getVersion(item.vaultItemId, versionNumber, code),
+      `Enter your authenticator code to open version ${versionNumber} of ${item.details.title}`,
+    )
+    return decryptPassword(detail, item.itemUid)
+  }
+
+  const showHistoryError = (err: unknown) => {
+    if (isMfaCancelled(err)) return
+    setHistoryNotice((err as Error).message || 'Could not open this version')
+  }
 
   useEffect(() => {
     if (tab === 'history') {
@@ -62,13 +82,14 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
     setSaveSuccess(false)
     setSaving(true)
     try {
+      // Details are encrypted together and bound to this entry; the server keeps no plain copy
+      const itemUid = item.itemUid ?? crypto.randomUUID()
       await updateVaultItem(item.vaultItemId, {
-        title,
-        username: username || undefined,
-        websiteUrl: websiteUrl || undefined,
+        itemUid,
+        ...(await encryptDetails(itemUid, { title: title.trim(), username, websiteUrl, notes: item.details.notes })),
       })
       if (newPassword.trim()) {
-        const { passwordEncrypted, encryptionIv, encryptionAlgo } = await encryptPw(newPassword)
+        const { passwordEncrypted, encryptionIv, encryptionAlgo } = await encryptPassword(newPassword, itemUid)
         await addVersion(item.vaultItemId, { passwordEncrypted, encryptionIv, encryptionAlgo })
         setNewPassword('')
       }
@@ -83,21 +104,24 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
   }
 
   const toggleRevealVersion = async (versionNumber: number) => {
-    if (revealedVersions[versionNumber] !== undefined) {
+    const hideVersion = () =>
       setRevealedVersions((prev) => {
         const n = { ...prev }
         delete n[versionNumber]
         return n
       })
+    if (revealedVersions[versionNumber] !== undefined) {
+      hideVersion()
       return
     }
+    setHistoryNotice(null)
     setRevealLoadingVersions((prev) => ({ ...prev, [versionNumber]: true }))
     try {
-      const detail = await getVersion(item.vaultItemId, versionNumber)
-      const plain = await decryptPw(detail.passwordEncrypted, detail.encryptionIv)
+      const plain = await fetchVersion(versionNumber)
       setRevealedVersions((prev) => ({ ...prev, [versionNumber]: plain }))
-    } catch {
-      setRevealedVersions((prev) => ({ ...prev, [versionNumber]: '[Decryption failed]' }))
+      setTimeout(hideVersion, 30_000)
+    } catch (err) {
+      showHistoryError(err)
     } finally {
       setRevealLoadingVersions((prev) => {
         const n = { ...prev }
@@ -109,11 +133,8 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
 
   const copyVersion = async (versionNumber: number) => {
     try {
-      let plain = revealedVersions[versionNumber]
-      if (!plain) {
-        const detail = await getVersion(item.vaultItemId, versionNumber)
-        plain = await decryptPw(detail.passwordEncrypted, detail.encryptionIv)
-      }
+      setHistoryNotice(null)
+      const plain = revealedVersions[versionNumber] ?? (await fetchVersion(versionNumber))
       await copySecret(plain)
       setCopiedVersion((prev) => ({ ...prev, [versionNumber]: true }))
       setTimeout(
@@ -125,8 +146,8 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
           }),
         2000,
       )
-    } catch {
-      /* ignore */
+    } catch (err) {
+      showHistoryError(err)
     }
   }
 
@@ -159,7 +180,7 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            {item.title}
+            {item.details.title}
           </span>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close dialog">
             <svg
@@ -210,8 +231,19 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            Version history
+            History
             <span className={styles.versionCount}>{item.currentVersion}</span>
+          </button>
+          <button
+            className={`${styles.tab} ${tab === 'questions' ? styles.tabActive : ''}`}
+            onClick={() => setTab('questions')}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            Questions
           </button>
         </div>
 
@@ -383,6 +415,9 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
           </form>
         )}
 
+        {/* ── Security questions Tab ── */}
+        {tab === 'questions' && <SecurityQuestions item={item} />}
+
         {/* ── History Tab ── */}
         {tab === 'history' && (
           <div className={styles.historyPanel}>
@@ -414,6 +449,12 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
               </div>
             )}
 
+            {historyNotice && (
+              <div className={styles.historyError} role="alert">
+                {historyNotice}
+              </div>
+            )}
+
             {!versionsLoading && !versionsError && versions.length === 0 && (
               <p className={styles.noHistory}>No version history available.</p>
             )}
@@ -442,9 +483,12 @@ export default function EditPasswordModal({ item, initialTab, onClose, onSaved }
                         </span>
                       </div>
                       {isRevealed && (
-                        <code className={styles.versionPasswordText}>
-                          {revealedVersions[v.versionNumber]}
-                        </code>
+                        <div className={styles.versionPasswordText}>
+                          <SecretText
+                            value={revealedVersions[v.versionNumber]}
+                            label={`Password version ${v.versionNumber}`}
+                          />
+                        </div>
                       )}
                     </div>
 
