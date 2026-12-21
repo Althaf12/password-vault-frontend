@@ -6,6 +6,8 @@ import AddPasswordForm from '../components/AddPasswordForm'
 import MasterPasswordSetup from '../components/MasterPasswordSetup'
 import MfaSetup from '../components/MfaSetup'
 import styles from './Home.module.css'
+import LockMark from '../components/LockMark'
+import { siteColor } from '../components/siteColor'
 
 const facts = [
   { icon: Lock, title: 'Encrypted in your browser', text: 'Each password is encrypted with AES-256-GCM before it is sent' },
@@ -42,11 +44,13 @@ export default function Home() {
           </div>
           <div className={styles.preview} aria-hidden="true">
             <div className={styles.previewState}>
-              <Lock size={16} strokeWidth={1.5} /> Vault locked
+              <LockMark open={false} size={16} /> Vault locked
             </div>
             {preview.map((p) => (
               <div key={p.site} className={styles.previewRow}>
-                <span className={styles.previewInitial}>{p.site.charAt(0).toUpperCase()}</span>
+                <span className={styles.previewInitial} style={{ background: siteColor(p.site) }}>
+                  {p.site.charAt(0).toUpperCase()}
+                </span>
                 <span className={styles.previewSite}>
                   {p.site}
                   <small>{p.user}</small>

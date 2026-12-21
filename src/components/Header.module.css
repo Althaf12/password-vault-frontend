@@ -44,47 +44,56 @@
   gap: 4px;
 }
 
-/* The vault's state: calm, always visible */
+/* The vault's state: a steel capsule with the padlock; when open, it is also the lock button */
 .state {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: 8px;
-}
-
-.stateText {
+  height: 34px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 8px;
-  font-size: 13px;
-  color: var(--success);
-}
-
-.stateText.locked {
+  gap: 8px;
   margin-right: 8px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--steel);
+  border-radius: 17px;
+  background: var(--surface);
   color: var(--text-secondary);
-}
-
-.lockBtn {
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-primary);
+  font: inherit;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease);
+  cursor: default;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
 }
 
-.lockBtn:hover {
+.state:disabled {
+  padding-right: 12px;
+  opacity: 1;
+}
+
+.isOpen {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.stateLabel {
+  color: var(--text-primary);
+}
+
+.stateAction {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 12px;
   background: var(--raised);
+  color: var(--text-primary);
+}
+
+.isOpen:hover {
+  border-color: var(--accent);
+}
+
+.isOpen:hover .stateAction {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .iconBtn {
@@ -216,19 +225,17 @@
     padding: 0 12px 0 16px;
   }
 
-  .lockBtn span {
+  .stateLabel,
+  .stateAction {
     display: none;
   }
 
-  .lockBtn {
-    width: 32px;
+  .state,
+  .state:disabled {
+    width: 36px;
+    height: 36px;
     padding: 0;
     justify-content: center;
-  }
-}
-
-@media (max-width: 860px) {
-  .state .stateText {
-    display: none;
+    border-radius: 18px;
   }
 }

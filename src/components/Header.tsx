@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { LayoutGrid, Lock, LockOpen, LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { LayoutGrid, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import { MAIN_SITE_URL } from '../auth/config'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useVault } from '../context/VaultContext'
 import BrandMark from './BrandMark'
+import LockMark from './LockMark'
 import styles from './Header.module.css'
 
 const TITLES: Record<string, string> = {
@@ -58,23 +59,19 @@ export default function Header({ isPhone = false, showBrand = false }: HeaderPro
       </div>
 
       <div className={styles.controls}>
-        {!isGuest && isUnlocked && (
-          <div className={styles.state}>
-            <span className={styles.stateText}>
-              <LockOpen size={16} strokeWidth={1.5} />
-              Unlocked
-            </span>
-            <button className={styles.lockBtn} onClick={lock} aria-label="Lock vault">
-              <Lock size={16} strokeWidth={1.5} />
-              <span>Lock</span>
-            </button>
-          </div>
-        )}
-        {!isGuest && isLocked && (
-          <span className={`${styles.stateText} ${styles.locked}`}>
-            <Lock size={16} strokeWidth={1.5} />
-            Locked
-          </span>
+        {!isGuest && (isUnlocked || isLocked) && (
+          // One element for both states, so the shackle is seen to open and close
+          <button
+            className={`${styles.state} ${isUnlocked ? styles.isOpen : ''}`}
+            onClick={isUnlocked ? lock : undefined}
+            disabled={!isUnlocked}
+            aria-label={isUnlocked ? 'Vault unlocked. Lock vault' : 'Vault locked'}
+            title={isUnlocked ? 'Lock vault' : undefined}
+          >
+            <LockMark open={isUnlocked} />
+            <span className={styles.stateLabel}>{isUnlocked ? 'Unlocked' : 'Locked'}</span>
+            {isUnlocked && <span className={styles.stateAction}>Lock</span>}
+          </button>
         )}
 
         <button className={styles.iconBtn} onClick={toggleTheme} title={themeLabel} aria-label={themeLabel}>

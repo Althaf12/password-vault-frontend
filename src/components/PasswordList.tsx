@@ -7,6 +7,7 @@ import EditPasswordModal, { type ActiveTab } from './EditPasswordModal'
 import SecretText from './SecretText'
 import styles from './PasswordList.module.css'
 import { copySecret } from '../vault/clipboard'
+import { siteColor } from './siteColor'
 
 type ViewMode = 'grid' | 'list'
 type EditState = { item: VaultEntry; tab: ActiveTab } | null
@@ -18,6 +19,7 @@ export default function PasswordList() {
   const { vaultVersion, decryptPassword, openEntry, bumpVaultVersion } = useVault()
   const { withMfa } = useMfa()
   const [items, setItems] = useState<VaultEntry[]>([])
+  const [query, setQuery] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const hideTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({})
   const [loading, setLoading] = useState(true)
@@ -160,6 +162,13 @@ export default function PasswordList() {
     )
   }
 
+  const q = query.trim().toLowerCase()
+  const shown = q
+    ? items.filter((i) =>
+        [i.details.title, i.details.username, i.details.websiteUrl].some((v) => v && v.toLowerCase().includes(q)),
+      )
+    : items
+
   return (
     <section className={styles.section}>
       <div className={styles.headingRow}>
@@ -169,7 +178,7 @@ export default function PasswordList() {
           </svg>
           Saved passwords
         </h2>
-        <span className={styles.count}>{items.length}</span>
+        <span className={styles.count}>{q ? `${shown.length} of ${items.length}` : items.length}</span>
         <div className={styles.viewToggle}>
           <button
             className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
@@ -196,6 +205,35 @@ export default function PasswordList() {
         </div>
       </div>
 
+      <div className={styles.search}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by site, username or link"
+          aria-label="Search logins"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {query && (
+          <button className={styles.clearSearch} onClick={() => setQuery('')} aria-label="Clear search" title="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {q && shown.length === 0 && (
+        <div className={styles.noMatch}>
+          <p>No logins match “{query.trim()}”</p>
+          <button onClick={() => setQuery('')}>Clear search</button>
+        </div>
+      )}
+
       {notice && (
         <div className={styles.notice} role="alert">
           {notice}
@@ -203,7 +241,7 @@ export default function PasswordList() {
       )}
 
       <div className={`${styles.grid} ${viewMode === 'list' ? styles.listView : ''}`}>
-        {items.map((item) => {
+        {shown.map((item) => {
           const isRevealed = revealed[item.vaultItemId] !== undefined
           const isRevLoading = revealLoading[item.vaultItemId]
           const isCopied = copied[item.vaultItemId]
@@ -211,7 +249,7 @@ export default function PasswordList() {
           return (
             <div key={item.vaultItemId} className={styles.card}>
               <div className={styles.cardHeader}>
-                <div className={styles.serviceIcon}>
+                <div className={styles.serviceIcon} style={{ background: siteColor(item.details.title || '?') }} aria-hidden="true">
                   {(item.details.title || '?').charAt(0).toUpperCase()}
                 </div>
                 <div className={styles.serviceInfo}>

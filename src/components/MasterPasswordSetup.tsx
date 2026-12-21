@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react'
 import { useVault } from '../context/VaultContext'
+import LockMark from './LockMark'
 import styles from './MasterPasswordSetup.module.css'
 
 interface Props {
@@ -43,10 +44,7 @@ export default function MasterPasswordSetup({ mode }: Props) {
     <div className={styles.overlay}>
       <div className={styles.panel}>
         <div className={styles.iconWrap}>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
+          <LockMark open={false} size={24} />
         </div>
 
         <h1 className={styles.title}>

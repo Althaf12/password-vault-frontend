@@ -96,8 +96,8 @@
   border-radius: 8px;
   background: var(--raised);
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: #fff;
 }
 
 .previewSite {
