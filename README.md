@@ -1,16 +1,16 @@
-# React + Vite
+# Password Vault frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, Vite 7, TypeScript, CSS modules. Port 5177. All encryption happens in the browser: Argon2id derives the
+key from the master password, and AES-256-GCM encrypts passwords, item details and security questions.
 
-Currently, two official plugins are available:
+- `src/vault/` holds the encryption and the vault API calls.
+- `src/context/VaultContext.tsx` locks and unlocks the vault. The key stays in a ref, never in React state.
+- `src/auth/` is the shared Eternivity sign-in, with a refresh on 401.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```
+npm run dev     # needs eternivity-auth on 8080, the backend on 8082 and the portal on 5175
+npm run build
+npm run lint
+```
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Pushes to `main` deploy to the Pi.
