@@ -151,6 +151,8 @@
 }
 
 .signInBtn {
+  flex: none;
+  white-space: nowrap;
   height: 38px;
   margin-left: 4px;
   padding: 0 18px;
@@ -275,5 +277,18 @@
     padding: 0;
     justify-content: center;
     border-radius: 18px;
+  }
+}
+
+/* The smallest phones */
+@media (max-width: 359px) {
+  .brand {
+    gap: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .signInBtn {
+    padding: 0 12px;
   }
 }

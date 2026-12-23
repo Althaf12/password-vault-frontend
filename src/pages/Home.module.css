@@ -122,7 +122,7 @@
 
 .features {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--border-strong);
   border-radius: 22px;
   overflow: hidden;
@@ -156,6 +156,7 @@
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -186,13 +187,13 @@
 
 @media (max-width: 960px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
     padding-top: 16px;
   }
 
   .features {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -210,6 +211,14 @@
   }
 
   .features {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The smallest phones */
+@media (max-width: 359px) {
+  .previewRow code {
+    max-width: 56px;
+    overflow: hidden;
   }
 }
