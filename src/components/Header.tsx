@@ -49,7 +49,7 @@ export default function Header({ isPhone = false, showBrand = false }: HeaderPro
       <div className={styles.left}>
         {showBrand && (
           <Link to="/" className={styles.brand} aria-label="Password Vault">
-            <BrandMark size={isPhone ? 28 : 24} />
+            <BrandMark />
             {(isGuest || !isPhone) && <span>Password Vault</span>}
           </Link>
         )}
