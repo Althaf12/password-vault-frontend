@@ -10,22 +10,22 @@
   padding: 0;
 }
 
-/* Safe deposit, dark (default) */
+/* Safe deposit, dark: glass over plain night blue (default) */
 :root,
 [data-theme='dark'] {
-  --bg:              #0a0f1a;
-  --surface:         #111827;
-  --card:            #121a2b;
-  --raised:          #1a2438;
-  --border:          rgba(196, 210, 236, 0.09);
-  --border-strong:   rgba(196, 210, 236, 0.16);
-  --hover:           rgba(196, 210, 236, 0.05);
-  --steel:           rgba(166, 186, 222, 0.18);
-  --recess:          #0a1020;
+  --bg:              #070b1b;
+  --surface:         rgba(9, 15, 36, 0.7);
+  --card:            rgba(9, 15, 36, 0.7);
+  --raised:          rgba(226, 232, 255, 0.1);
+  --border:          rgba(226, 232, 255, 0.1);
+  --border-strong:   rgba(226, 232, 255, 0.2);
+  --hover:           rgba(226, 232, 255, 0.07);
+  --steel:           rgba(226, 232, 255, 0.2);
+  --recess:          rgba(4, 7, 18, 0.5);
 
-  --text-primary:    #e6ebf5;
-  --text-secondary:  #a4afc4;
-  --text-tertiary:   #7d889e;
+  --text-primary:    #eef1fa;
+  --text-secondary:  #bcc4d9;
+  --text-tertiary:   #98a2bf;
 
   --accent:          #6f9bff;
   --accent-hover:    #97b6ff;
@@ -35,9 +35,9 @@
 
   --gradient-primary: var(--accent);
   --gradient-surface: var(--surface);
-  --shadow-card:     inset 0 1px 0 rgba(196, 210, 236, 0.05);
+  --shadow-card:     0 24px 48px -24px rgba(2, 4, 12, 0.75);
   --shadow-glow:     none;
-  --shadow-menu:     0 16px 40px rgba(2, 6, 16, 0.6);
+  --shadow-menu:     inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(2, 4, 12, 0.6);
 
   --danger:          #f0625d;
   --danger-muted:    rgba(240, 98, 93, 0.12);
@@ -45,21 +45,28 @@
   --success-muted:   rgba(76, 195, 138, 0.12);
   --warning:         #e0ad4a;
   --warning-muted:   rgba(224, 173, 74, 0.12);
+  --field:           rgba(4, 7, 18, 0.5);
+  --menu:            #121a33;
+  --sheen:           rgba(255, 255, 255, 0.13);
+  --sheen-end:       rgba(255, 255, 255, 0.02);
+  --glint:           rgba(255, 255, 255, 0.22);
+  --glint-side:      rgba(255, 255, 255, 0.06);
+  --wash: radial-gradient(90% 70% at 0% 0%, rgba(96, 140, 255, 0.13), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(120, 96, 230, 0.1), transparent 70%);
 
   color-scheme: dark;
 }
 
-/* Safe deposit, light: pale steel */
+/* Safe deposit, light: the same glass in daylight */
 [data-theme='light'] {
-  --bg:              #eaeff5;
-  --surface:         #f6f8fb;
-  --card:            #ffffff;
-  --raised:          #e1e8f0;
-  --border:          rgba(15, 23, 38, 0.1);
-  --border-strong:   rgba(15, 23, 38, 0.18);
-  --hover:           rgba(15, 23, 38, 0.04);
-  --steel:           rgba(15, 23, 38, 0.16);
-  --recess:          #eef2f7;
+  --bg:              #eef2fa;
+  --surface:         rgba(255, 255, 255, 0.6);
+  --card:            rgba(255, 255, 255, 0.6);
+  --raised:          rgba(15, 23, 38, 0.07);
+  --border:          rgba(15, 23, 38, 0.09);
+  --border-strong:   rgba(15, 23, 38, 0.15);
+  --hover:           rgba(15, 23, 38, 0.05);
+  --steel:           rgba(15, 23, 38, 0.15);
+  --recess:          rgba(255, 255, 255, 0.7);
 
   --text-primary:    #0f1726;
   --text-secondary:  #44506a;
@@ -73,9 +80,9 @@
 
   --gradient-primary: var(--accent);
   --gradient-surface: var(--surface);
-  --shadow-card:     0 1px 2px rgba(15, 23, 38, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-card:     0 20px 40px -24px rgba(15, 23, 38, 0.35);
   --shadow-glow:     none;
-  --shadow-menu:     0 12px 32px rgba(15, 23, 38, 0.14);
+  --shadow-menu:     0 24px 60px rgba(15, 23, 38, 0.22);
 
   --danger:          #c62f2f;
   --danger-muted:    rgba(198, 47, 47, 0.08);
@@ -83,19 +90,33 @@
   --success-muted:   rgba(21, 128, 61, 0.08);
   --warning:         #a35c00;
   --warning-muted:   rgba(163, 92, 0, 0.08);
+  --field:           rgba(255, 255, 255, 0.7);
+  --menu:            #fbfdfd;
+  --sheen:           rgba(255, 255, 255, 0.75);
+  --sheen-end:       rgba(255, 255, 255, 0.2);
+  --glint:           rgba(255, 255, 255, 0.95);
+  --glint-side:      rgba(255, 255, 255, 0.5);
+  --wash: radial-gradient(90% 70% at 0% 0%, rgba(50, 98, 224, 0.13), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(110, 90, 220, 0.09), transparent 70%);
 
   color-scheme: light;
 }
 
 :root {
-  --font: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Red Hat Display Variable', var(--font);
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --header-height: 56px;
   --bottom-nav-height: 64px;
+
+  /* Glass: a pane is a soft sheen over a see-through tint, blurred, with a lit top edge */
+  --blur: blur(26px) saturate(1.5);
+  --pane: linear-gradient(155deg, var(--sheen), var(--sheen-end) 42%), var(--surface);
+  --pane-light: inset 0 1px 0 var(--glint), inset 1px 0 0 var(--glint-side), var(--shadow-card);
 }
 
 html {
+  background: var(--bg);
   font-family: var(--font);
   font-size: 15px;
   line-height: 1.55;
@@ -107,14 +128,28 @@ html {
 }
 
 body {
-  background: var(--bg);
   color: var(--text-primary);
   min-width: 320px;
   min-height: 100vh;
 }
 
+/* A plain, still wash of colour behind the glass: enough for the panes to show, nothing to look at */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--wash);
+  pointer-events: none;
+}
+
 #root {
   width: 100%;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
 }
 
 a {
@@ -155,7 +190,7 @@ kbd {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -166,6 +201,14 @@ kbd {
 ::selection {
   background: var(--accent-glow);
   color: var(--text-primary);
+}
+
+/* Without background blur the panes need to be solid to stay readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme] {
+    --surface: var(--menu);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

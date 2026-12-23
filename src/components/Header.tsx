@@ -45,7 +45,7 @@ export default function Header({ isPhone = false, showBrand = false }: HeaderPro
   useEffect(() => setMenuOpen(false), [location.pathname])
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${showBrand ? styles.capsule : ''}`}>
       <div className={styles.left}>
         {showBrand && (
           <Link to="/" className={styles.brand} aria-label="Password Vault">

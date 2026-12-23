@@ -56,7 +56,7 @@
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--bg);
+  background: var(--field);
   font-family: var(--mono);
   font-size: 14px;
   line-height: 1.6;
@@ -81,7 +81,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--field);
   list-style: none;
   font-family: var(--mono);
   font-size: 14px;

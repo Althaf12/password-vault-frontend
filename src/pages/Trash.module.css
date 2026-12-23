@@ -38,7 +38,7 @@
 
 .title {
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
@@ -141,12 +141,14 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
   padding: 1rem 1.25rem;
   transition: border-color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--pane-light);
 }
 
 .card:hover {
@@ -297,7 +299,7 @@
 
 .title {
   font-size: 22px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .cardIcon {

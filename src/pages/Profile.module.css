@@ -16,11 +16,13 @@
 
 /* ── Card ── */
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 26px;
   overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255,255,255,0.03) inset;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--pane-light);
 }
 
 /* ── Avatar section ── */
@@ -41,7 +43,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--field);
   color: var(--text-secondary);
   margin-bottom: 1rem;
 }
@@ -55,8 +57,9 @@
 .name {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
+  font-family: var(--display);
 }
 
 .email {
@@ -93,7 +96,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.85rem;
 }
@@ -109,7 +112,7 @@
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.75rem;
-  background: var(--bg);
+  background: var(--field);
   border-radius: 10px;
   border: 1px solid var(--border);
 }
@@ -193,7 +196,7 @@
 
 .sectionTitle {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
@@ -233,7 +236,7 @@
   padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--bg);
+  background: var(--field);
   font-family: var(--mono);
   font-size: 14px;
   line-height: 1.8;
